@@ -39,6 +39,16 @@ class Manager:
         Tenants that are not eligible for rental.
     apartment_events : list[ApartmentEvent]
         Apartment events, populated by :meth:`load_additional_data`.
+
+    Examples
+    --------
+    Run from the project root to load the default JSON files:
+
+    >>> from src.manager import Manager
+    >>> from src.models import Parameters
+    >>> manager = Manager(Parameters())
+    >>> manager.get_annual_balance(year=2025)
+    6490.0
     """
 
     def __init__(self, parameters: Parameters):
@@ -99,6 +109,17 @@ class Manager:
         Raises:
         -------
             ValueError: If ``apartment_key`` is not present in the loaded data.
+
+        Examples:
+        --------
+        Run from the project root so the default data paths resolve:
+
+        >>> from src.manager import Manager
+        >>> from src.models import Parameters
+        >>> manager = Manager(Parameters())
+        >>> manager.load_additional_data()
+        >>> len(manager.generate_apartment_events_report("apart-polanka"))
+        3
         """
         if apartment_key not in self.apartments:
             raise ValueError("Apartment key does not exist")
@@ -152,6 +173,16 @@ class Manager:
         Raises:
         -------
             ValueError: If ``month`` is outside the range 1 through 12.
+
+        Examples:
+        --------
+        Run from the project root so the default data paths resolve:
+
+        >>> from src.manager import Manager
+        >>> from src.models import Parameters
+        >>> manager = Manager(Parameters())
+        >>> manager.get_apartment_costs("apart-polanka", year=2025)
+        1010.0
         """
         if month is not None and (month < 1 or month > 12):
             raise ValueError("Month must be between 1 and 12")
@@ -186,6 +217,19 @@ class Manager:
         Raises:
         -------
             ValueError: If ``month`` is outside the range 1 through 12.
+
+        Examples:
+        --------
+        Run from the project root so the default data paths resolve:
+
+        >>> from src.manager import Manager
+        >>> from src.models import Parameters
+        >>> manager = Manager(Parameters())
+        >>> settlement = manager.get_settlement(
+        ...     "apart-polanka", year=2025, month=1
+        ... )
+        >>> settlement.total_due_pln
+        910.0
         """
         if month < 1 or month > 12:
             raise ValueError("Month must be between 1 and 12")
@@ -261,6 +305,16 @@ class Manager:
         Raises:
         -------
             ValueError: If ``month`` is outside the range 1 through 12.
+
+        Examples:
+        --------
+        Run from the project root so the default data paths resolve:
+
+        >>> from src.manager import Manager
+        >>> from src.models import Parameters
+        >>> manager = Manager(Parameters())
+        >>> manager.get_debtors("apart-polanka", year=2025, month=2)
+        ['Jan Nowak', 'Adam Kowalski', 'Ewa Adamska']
         """
         if month < 1 or month > 12:
             raise ValueError("Month must be between 1 and 12")
@@ -298,6 +352,16 @@ class Manager:
         Returns:
         -------
             float: Tax amount rounded to the nearest whole PLN.
+
+        Examples:
+        --------
+        Run from the project root so the default data paths resolve:
+
+        >>> from src.manager import Manager
+        >>> from src.models import Parameters
+        >>> manager = Manager(Parameters())
+        >>> manager.calculate_tax(year=2025, month=1, tax_rate=0.19)
+        1425.0
         """
         total_income = sum(
             transfer.amount_pln
@@ -338,6 +402,16 @@ class Manager:
         -------
             float: The annual balance in PLN; negative values indicate that bills
             exceeded income.
+
+        Examples:
+        --------
+        Create a manager with the default data files, then calculate the balance:
+
+        >>> from src.manager import Manager
+        >>> from src.models import Parameters
+        >>> manager = Manager(Parameters())
+        >>> manager.get_annual_balance(year=2025)
+        6490.0
         """
         total_income = sum(
             transfer.amount_pln
